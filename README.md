@@ -66,6 +66,38 @@ Run `app.py` as the entry point, rather than running the individual page files.
 The app automatically creates `workouts.db` and its tables. No separate database
 server or manual creation of the database file is needed.
 
+## Testing
+
+Run these commands from the project folder with the virtual environment active.
+If you followed the Windows PowerShell setup above, replace `python` with
+`.\.venv\Scripts\python.exe` in each command. The tests run without starting
+Streamlit or opening the workout database.
+
+Install the app dependencies and both test frameworks together.
+
+```bash
+python -m pip install -r requirements-dev.txt
+```
+
+Run the **pytest** unit tests for weight conversions, input increments, and
+unit labels. The terminal shows which checks passed or failed.
+
+```bash
+python -m pytest -q
+```
+
+Run the **Robot Framework** tests. They use the Python functions in `units.py`
+as keywords to check that 10 kg converts to 22.0462 lb and back.
+
+```bash
+python -m robot --outputdir reports tests/robot
+```
+
+Open `reports/report.html` in a browser for the pass/fail summary. If a test
+fails, open `reports/log.html` to inspect each keyword and its arguments.
+`reports/output.xml` contains the same run's results for automated tools.
+Git ignores the `reports/` folder, and each run replaces these files.
+
 ## Workout Workflow
 
 1. Open **My Page** and choose your preferred weight unit.
@@ -111,7 +143,10 @@ Weeks with no completed workouts show zero totals.
 | `exercises.py` | Exercise suggestions |
 | `units.py` | kg/lb conversions and display helpers |
 | `check_database.py` | Script for inspecting saved plans |
-| `requirements.txt` | Python package dependencies |
+| `requirements.txt` | App dependencies |
+| `requirements-dev.txt` | App dependencies plus pytest and Robot Framework |
+| `tests/unit/test_units.py` | Unit tests for weight conversions and display helpers |
+| `tests/robot/conversions.robot` | Keyword-driven tests for kg and lb conversions |
 | `workouts.db` | Local database, created automatically and ignored by Git |
 
 ## Data Storage
