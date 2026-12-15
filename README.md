@@ -116,13 +116,16 @@ including breaks; there is no pause timer.
 
 ## Weekly Progress
 
-Weeks run from Monday midnight to the next Monday midnight in
-`America/Toronto`. A workout belongs to the week when it finishes. Boundaries
-are converted to UTC for the database query, respecting daylight-saving changes.
+Each week starts at midnight on Monday in `America/Toronto`. Once you finish
+a workout, its full duration and volume count toward the week it started.
+A workout that starts on Sunday and ends on Monday counts toward Sunday's
+week. A workout that starts exactly at midnight on Monday counts toward the
+new week. The app converts both week boundaries to UTC for the database
+query, accounting for daylight saving time.
 
 | Metric | Calculation |
 | --- | --- |
-| Workouts | Count of workouts finished during the week |
+| Workouts | Count of completed workouts that started during the week |
 | Volume | Sum of `reps * weight` across their completed sets |
 | Duration | Sum of workout durations in seconds, divided by 3,600 |
 
@@ -184,5 +187,6 @@ progress charts, and recovery of unfinished workouts are potential next steps.
   project files together. Do not install a package named `database`.
 - **`ZoneInfoNotFoundError`:** install `tzdata` in the active Python environment.
 - **The app URL stops working:** the local Streamlit server must remain running.
-- **Weekly totals are zero:** check that a workout was finished, had completed
-  sets, and finished within the current Toronto calendar week.
+- **Weekly totals are zero:** check that you started the workout during the
+  current week in Toronto, marked at least one set as completed, and clicked
+  **Finish workout**.

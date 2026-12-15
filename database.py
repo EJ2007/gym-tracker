@@ -221,7 +221,7 @@ def save_completed_workout(workout, sets, finished_at):
 
 
 def load_weekly_progress(week_start, week_end):
-    """Return totals for workouts finished in [week_start, week_end).
+    """Return totals for workouts started at [week_start, week_end).
 
     Pass timezone-aware datetimes. The database must already be initialized.
     Volume is returned in kg and duration in seconds, ready for UI conversion.
@@ -249,8 +249,8 @@ def load_weekly_progress(week_start, week_end):
             WITH weekly_workouts AS (
                 SELECT id, duration_seconds
                 FROM completed_workouts
-                WHERE julianday(finished_at) >= julianday(?)
-                  AND julianday(finished_at) < julianday(?)
+                WHERE julianday(started_at) >= julianday(?)
+                  AND julianday(started_at) < julianday(?)
             )
             SELECT
                 COUNT(*) AS workouts,
