@@ -13,6 +13,7 @@ from database import (
 )
 from exercises import EXERCISES
 from units import from_kg, to_kg, weight_label, weight_step
+from display_helpers import exercises_for_display
 
 
 initialize_database()
@@ -22,16 +23,6 @@ if "active_workout" not in st.session_state:
     st.session_state.active_workout = None
 
 st.title("Start new workout")
-
-
-def exercises_for_display(exercises, unit):
-    return [
-        {
-            **exercise,
-            "Weight": round(from_kg(exercise["Weight"], unit), 2),
-        }
-        for exercise in exercises
-    ]
 
 
 def sets_for_display(sets, unit):

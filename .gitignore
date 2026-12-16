@@ -7,3 +7,8 @@ __pycache__/
 workouts.db
 workouts.db-*
 reports/
+
+# Local copies of superseded guides and disposable practice databases
+/output/pdf/archive/
+/practice/*.db
+/practice/*.db-*

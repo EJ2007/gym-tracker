@@ -8,7 +8,9 @@ from database import (
     load_workout_plans,
     save_workout_plan,
 )
-from units import from_kg, to_kg, weight_label, weight_step
+from units import to_kg, weight_label, weight_step
+from display_helpers import exercises_for_display
+
 
 initialize_database()
 preferred_weight_unit = load_preferred_weight_unit()
@@ -26,15 +28,6 @@ if "show_workout_builder" not in st.session_state:
 
 # Function definitions
 
-
-def exercises_for_display(exercises, unit):
-    return [
-        {
-            **exercise,
-            "Weight": round(from_kg(exercise["Weight"], unit), 2),
-        }
-        for exercise in exercises
-    ]
 
 # When 'Create new workout' button is clicked, name and build the program.
 @st.dialog("Name your workout plan")
