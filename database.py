@@ -9,8 +9,13 @@ WEIGHT_UNIT_PREFERENCE_KEY = "preferred_weight_unit"
 VALID_WEIGHT_UNITS = {"kg", "lb"}
 
 
-def initialize_database():
-    connection = sqlite3.connect(DB_PATH)
+def _connect(db_path: Path | None) -> sqlite3.Connection:
+    # Streamlit and local scripts use the current default. Demo callers pass a path.
+    return sqlite3.connect(DB_PATH if db_path is None else db_path)
+
+
+def initialize_database(*, db_path: Path | None = None):
+    connection = _connect(db_path)
 
     try:
         connection.execute("PRAGMA foreign_keys = ON")
@@ -93,8 +98,8 @@ def initialize_database():
         connection.close()
 
 
-def save_workout_plan(plan_name, exercises):
-    connection = sqlite3.connect(DB_PATH)
+def save_workout_plan(plan_name, exercises, *, db_path: Path | None = None):
+    connection = _connect(db_path)
 
     try:
         connection.execute("PRAGMA foreign_keys = ON")
@@ -129,8 +134,8 @@ def save_workout_plan(plan_name, exercises):
         connection.close()
 
 
-def load_preferred_weight_unit():
-    connection = sqlite3.connect(DB_PATH)
+def load_preferred_weight_unit(*, db_path: Path | None = None):
+    connection = _connect(db_path)
 
     try:
         row = connection.execute(
@@ -144,11 +149,11 @@ def load_preferred_weight_unit():
         connection.close()
 
 
-def save_preferred_weight_unit(unit):
+def save_preferred_weight_unit(unit, *, db_path: Path | None = None):
     if unit not in VALID_WEIGHT_UNITS:
         raise ValueError("Weight unit must be kg or lb.")
 
-    connection = sqlite3.connect(DB_PATH)
+    connection = _connect(db_path)
 
     try:
         with connection:
@@ -164,7 +169,7 @@ def save_preferred_weight_unit(unit):
         connection.close()
         
 
-def save_completed_workout(workout, sets, finished_at):
+def save_completed_workout(workout, sets, finished_at, *, db_path: Path | None = None):
     completed_sets = [row for row in sets if row.get("Completed")]
     if not completed_sets:
         raise ValueError("Mark at least one set as Completed before finishing.")
@@ -183,7 +188,7 @@ def save_completed_workout(workout, sets, finished_at):
                 raise ValueError(f"Enter a valid {field.lower()} for each completed set.")
 
     duration = max(0, (finished_at - workout["started_at"]).total_seconds())
-    connection = sqlite3.connect(DB_PATH)
+    connection = _connect(db_path)
     try:
         connection.execute("PRAGMA foreign_keys = ON")
         with connection:
@@ -220,7 +225,7 @@ def save_completed_workout(workout, sets, finished_at):
         connection.close()
 
 
-def load_weekly_progress(week_start, week_end):
+def load_weekly_progress(week_start, week_end, *, db_path: Path | None = None):
     """Return totals for workouts started at [week_start, week_end).
 
     Pass timezone-aware datetimes. The database must already be initialized.
@@ -237,7 +242,7 @@ def load_weekly_progress(week_start, week_end):
         week_start.astimezone(timezone.utc).isoformat(),
         week_end.astimezone(timezone.utc).isoformat(),
     )
-    connection = sqlite3.connect(DB_PATH)
+    connection = _connect(db_path)
     connection.row_factory = sqlite3.Row
 
     try:
@@ -276,8 +281,8 @@ def load_weekly_progress(week_start, week_end):
         connection.close()
 
 
-def load_workout_plans():
-    connection = sqlite3.connect(DB_PATH)
+def load_workout_plans(*, db_path: Path | None = None):
+    connection = _connect(db_path)
     connection.row_factory = sqlite3.Row
 
     try:
