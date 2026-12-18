@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 320">
+  <defs>
+    <linearGradient id="steel" x2="0" y2="1">
+      <stop stop-color="#87baff"/><stop offset=".18" stop-color="#fff"/>
+      <stop offset=".42" stop-color="#bddaff"/><stop offset=".8" stop-color="#477dcc"/>
+      <stop offset="1" stop-color="#bbdcff"/>
+    </linearGradient>
+    <linearGradient id="rim" x2="0" y2="1">
+      <stop stop-color="#cbe8ff"/><stop offset=".12" stop-color="#87bdff"/>
+      <stop offset=".45" stop-color="#5086ec"/><stop offset=".86" stop-color="#173eb4"/>
+      <stop offset="1" stop-color="#102f98"/>
+    </linearGradient>
+    <linearGradient id="plate" x1="0" y1="0" x2=".65" y2="1">
+      <stop stop-color="#ccecff"/><stop offset=".35" stop-color="#87bcff"/>
+      <stop offset="1" stop-color="#3164d5"/>
+    </linearGradient>
+    <pattern id="grip" width="6" height="6" patternUnits="userSpaceOnUse">
+      <path d="m0 0 6 6m0-6L0 6" stroke="#2057c0" stroke-opacity=".35" fill="none"/>
+    </pattern>
+    <g id="disc">
+      <path d="M0-81h28a45 81 0 0 1 0 162H0z" fill="url(#rim)" stroke="#b1d5ff" stroke-width=".8"/>
+      <ellipse rx="45" ry="81" fill="url(#plate)" stroke="#c9e6ff" stroke-width="1.5"/>
+      <ellipse rx="37" ry="69" fill="#1441ac" opacity=".5"/>
+      <ellipse cx="2" cy="2" rx="36" ry="68" fill="url(#plate)" stroke="#d5f4ff" stroke-opacity=".6"/>
+    </g>
+    <filter id="shadow" x="-60%" y="-60%" width="230%" height="250%">
+      <feDropShadow dx="-8" dy="20" stdDeviation="12" flood-color="#08298d" flood-opacity=".5"/>
+    </filter>
+  </defs>
+  <g fill="none" stroke="#b2dfff" opacity=".3">
+    <circle cx="180" cy="160" r="133"/><circle cx="180" cy="160" r="148"/>
+    <circle cx="180" cy="160" r="163"/><circle cx="180" cy="160" r="178"/>
+  </g>
+  <g filter="url(#shadow)">
+    <g transform="translate(173 154) rotate(-34)">
+      <use href="#disc" transform="translate(108) scale(.79)"/>
+      <use href="#disc" x="74"/>
+      <rect x="-80" y="-14" width="158" height="28" fill="url(#steel)"/>
+      <ellipse cx="76" rx="8" ry="14" fill="url(#steel)"/>
+      <rect x="-28" y="-14" width="86" height="28" fill="url(#grip)"/>
+      <use href="#disc" x="-87"/>
+      <use href="#disc" transform="translate(-112) scale(.84)"/>
+      <ellipse cx="-114" rx="20" ry="35" fill="#1548ba"/>
+      <path d="M-127-24h14a14 24 0 0 1 0 48h-14z" fill="url(#steel)"/>
+      <ellipse cx="-127" rx="14" ry="24" fill="#bbdcff" stroke="#edf9ff" stroke-width="1.5"/>
+      <ellipse cx="-127" rx="8" ry="15" fill="#1d4daf"/>
+    </g>
+  </g>
+</svg>
