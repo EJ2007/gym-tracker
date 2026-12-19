@@ -1,4 +1,4 @@
-from datetime import datetime, time, timedelta, timezone
+from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import streamlit as st
@@ -9,6 +9,7 @@ from database import (
     load_weekly_progress,
 )
 from units import from_kg
+from week_helpers import get_week_dates, get_week_boundaries_utc
 
 
 initialize_database()
@@ -24,17 +25,10 @@ toronto_timezone = ZoneInfo("America/Toronto")
 today = datetime.now(toronto_timezone).date()
 
 # weekday() is 0 on Monday and 6 on Sunday; subtract it to find Monday.
-week_start = today - timedelta(days=today.weekday())
-week_end = week_start + timedelta(days=6)
+week_start, week_end = get_week_dates(today)
 
 # The query includes this Monday's midnight and excludes next Monday's midnight.
-# Build both midnights locally before converting so daylight saving is respected.
-week_start_local = datetime.combine(week_start, time.min, tzinfo=toronto_timezone)
-week_end_local = datetime.combine(
-    week_start + timedelta(days=7), time.min, tzinfo=toronto_timezone
-)
-week_start_utc = week_start_local.astimezone(timezone.utc)
-week_end_utc = week_end_local.astimezone(timezone.utc)
+week_start_utc, week_end_utc = get_week_boundaries_utc(today)
 
 # Read fresh totals whenever Home runs, including after finishing a workout.
 weekly_progress = load_weekly_progress(week_start_utc, week_end_utc)
