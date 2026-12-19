@@ -60,3 +60,33 @@ def test_empty_exercise_list():
 
     assert result == []
 
+def test_multiple_exercises_preserve_order():
+    unit = "lb"
+    exercises = [
+        {
+            "Exercise": "Bench Press",
+            "Sets": 3,
+            "Reps": 10,
+            "Weight": 60
+        },
+        {
+            "Exercise": "Chest Fly",
+            "Sets": 3,
+            "Reps": 12,
+            "Weight": 20
+        },
+        {
+            "Exercise": "Squat",
+            "Sets": 4,
+            "Reps": 8,
+            "Weight": 80
+        }
+    ]
+
+    result = exercises_for_display(exercises, unit)
+
+    assert len(result) == 3
+    assert [exercise["Exercise"] for exercise in result] == ["Bench Press", "Chest Fly", "Squat"]
+    assert [exercise["Weight"] for exercise in result]== [132.28, 44.09, 176.37]
+    assert [exercise["Weight"] for exercise in exercises] == [60, 20, 80]
+
