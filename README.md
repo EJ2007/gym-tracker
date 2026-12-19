@@ -4,9 +4,6 @@ A Python and Streamlit app for building workout plans, logging completed sets,
 and tracking weekly progress. This project is being developed step by step while
 learning Python web development, SQLite, and Git.
 
-The [learning log](docs/learning-log.md) records implementation decisions,
-test results, and questions to revisit after each lesson.
-
 ## Screenshots
 
 ### Weekly Progress

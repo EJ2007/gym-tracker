@@ -8,7 +8,12 @@ workouts.db
 workouts.db-*
 reports/
 
-# Local copies of superseded guides and disposable practice databases
+# Personal exercises, coaching notes and planning documents
+/practice/
+/AGENTS.md
+/docs/learning-log.md
+/docs/learning-backlog.md
+/docs/development-log.md
+/output/pdf/Gym-Tracker-Engineering-Guide.pdf
+/output/pdf/Gym-Tracker-QA-Roadmap.pdf
 /output/pdf/archive/
-/practice/*.db
-/practice/*.db-*
