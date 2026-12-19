@@ -11,6 +11,7 @@ const destinations = [
 ];
 
 export default function Navigation() {
+  // Use the URL so the active tab also follows the browser's Back button.
   const path = usePathname();
   return (
     <header className="border-b border-line bg-white">

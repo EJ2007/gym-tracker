@@ -37,6 +37,7 @@ def test_display_kg(exercises):
 def test_original_weight_unchanged(exercises):
     unit = "lb"
 
+    # Save the number first because a second name for the list would share any changes.
     original_weight = exercises[0]["Weight"]
 
     exercises_for_display(exercises, unit)

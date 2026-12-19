@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, ChevronDown, Layers3 } from "lucide-react";
 import { pushDay, recent } from "./sample";
 
+// Count each exercise name once even when the routine has several sets of it.
 export function Routine() {
   return (
     <section className="feature relative isolate flex min-h-60 flex-col items-start justify-center overflow-hidden rounded-3xl p-6 text-white sm:p-9">

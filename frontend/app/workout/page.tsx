@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowLeft, RotateCcw } from "lucide-react";
 import { pushDay } from "../sample";
 
+// The browser tracks these checkboxes so Reset sets can clear them without a server call.
 export default function Workout() {
   return (
     <div className="mx-auto max-w-xl">

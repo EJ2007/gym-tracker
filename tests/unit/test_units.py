@@ -48,6 +48,7 @@ def test_from_kg_keeps_decimal_kg_unchanged():
 
 
 def test_pounds_round_trip_through_kg():
+    # Rounding to two decimals during storage would lose part of the original weight.
     stored_kg = units.to_kg(132.5, "lb")
     assert units.from_kg(stored_kg, "lb") == pytest.approx(132.5)
 

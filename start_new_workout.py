@@ -26,6 +26,7 @@ st.title("Start new workout")
 
 
 def sets_for_display(sets, unit):
+    # Round the editor's copy so opening the table leaves the stored weights intact.
     return [
         {
             **row,
@@ -36,6 +37,7 @@ def sets_for_display(sets, unit):
 
 
 def sets_for_storage(sets, unit):
+    # Convert edits back to kg so sets entered in different units can be added together.
     return [
         {
             **row,
@@ -58,6 +60,7 @@ if st.session_state.active_workout is None:
         st.info("No saved plans yet.")
         st.page_link("workout_library.py", label="Workout Library", icon=":material/fitness_center:")
     else:
+        # Two saved plans can share a name, so select them by ID.
         plans_by_id = {plan["id"]: plan for plan in saved_plans}
         selected_id = st.selectbox(
             "Workout plan",
@@ -197,6 +200,7 @@ else:
     if finish_workout:
         finished_at = datetime.now(timezone.utc)
         try:
+            # Finish includes the latest edits even if the user skipped Apply changes.
             save_completed_workout(workout, edited_sets, finished_at)
         except ValueError as error:
             st.warning(str(error))
@@ -208,6 +212,7 @@ else:
                 "sets": sum(bool(row.get("Completed")) for row in edited_sets),
                 "minutes": max(0, (finished_at - workout["started_at"]).total_seconds()) / 60,
             }
+            # Keep the workout and its key available for retries until the save succeeds.
             st.session_state.active_workout = None
             st.rerun()
 

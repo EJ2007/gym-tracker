@@ -26,6 +26,7 @@ export const recent = [
   },
   {
     date: "Dec 7", name: pushDay.name, minutes: 30, kg: 400,
+    // The skipped Row exercise contributes nothing to the 400 kg total.
     sets: pushDay.sets.slice(0, 2),
   },
 ];

@@ -116,6 +116,7 @@ if st.session_state.active_plan_name is not None and st.session_state.show_worko
 
     if add_exercise:
         if exercise and exercise.strip():
+            # A plan can mix kg and lb entries, so convert each one as it is added.
             weight_kg = to_kg(weight, weight_unit)
             st.session_state.workout_plan.append(
                 {

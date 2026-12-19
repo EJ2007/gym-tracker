@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 
 
 def test_health_does_not_open_sqlite():
+    # Block SQLite before loading the app to catch database access during startup too.
     with patch.object(sqlite3, "connect") as connect:
         connect.side_effect = AssertionError("Unexpected SQLite access")
         from api.main import app

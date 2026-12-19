@@ -10,8 +10,11 @@ VALID_WEIGHT_UNITS = {"kg", "lb"}
 
 
 def _connect(db_path: Path | None) -> sqlite3.Connection:
-    # Streamlit and local scripts use the current default. Demo callers pass a path.
-    return sqlite3.connect(DB_PATH if db_path is None else db_path)
+    # Streamlit and local scripts use the current default DB_PATH. Demo callers will give their path.
+    if db_path is None:
+        db_path = DB_PATH
+
+    return sqlite3.connect(db_path)
 
 
 def initialize_database(*, db_path: Path | None = None):
@@ -74,6 +77,7 @@ def initialize_database(*, db_path: Path | None = None):
                 )
             """)
 
+            # Check the migration flag to avoid converting old weights to kg twice.
             migrated = connection.execute(
                 "SELECT value FROM app_metadata WHERE key = 'weights_migrated_to_kg'"
             ).fetchone()
@@ -104,6 +108,7 @@ def save_workout_plan(plan_name, exercises, *, db_path: Path | None = None):
     try:
         connection.execute("PRAGMA foreign_keys = ON")
 
+        # Roll back the whole plan if any exercise fails to save.
         with connection:
             cursor = connection.execute(
                 "INSERT INTO workout_plans (name) VALUES (?)",
@@ -112,6 +117,7 @@ def save_workout_plan(plan_name, exercises, *, db_path: Path | None = None):
 
             plan_id = cursor.lastrowid
 
+            # Store each position so the library can restore the user's exercise order.
             for position, exercise in enumerate(exercises):
                 connection.execute(
                     """
@@ -156,6 +162,7 @@ def save_preferred_weight_unit(unit, *, db_path: Path | None = None):
     connection = _connect(db_path)
 
     try:
+        # Changing the display unit leaves all stored weights in kilograms.
         with connection:
             connection.execute(
                 """
@@ -170,6 +177,7 @@ def save_preferred_weight_unit(unit, *, db_path: Path | None = None):
         
 
 def save_completed_workout(workout, sets, finished_at, *, db_path: Path | None = None):
+    # Only checked sets need valid entries because only those sets go into history.
     completed_sets = [row for row in sets if row.get("Completed")]
     if not completed_sets:
         raise ValueError("Mark at least one set as Completed before finishing.")
@@ -177,6 +185,7 @@ def save_completed_workout(workout, sets, finished_at, *, db_path: Path | None =
     for row in completed_sets:
         if not (row.get("Exercise") or "").strip():
             raise ValueError("Each completed set needs an exercise name.")
+        # Weights can be fractional, but set numbers and reps must be whole numbers.
         for field, minimum in (("Set", 1), ("Reps", 0), ("Weight", 0)):
             value = row.get(field)
             if (
@@ -204,6 +213,7 @@ def save_completed_workout(workout, sets, finished_at, *, db_path: Path | None =
                  workout["started_at"].isoformat(), finished_at.isoformat(), duration, "kg"),
             )
             if cursor.rowcount == 0:
+                # Return the original ID before the loop can insert the same sets again.
                 return connection.execute(
                     "SELECT id FROM completed_workouts WHERE session_key = ?",
                     (workout["session_key"],),

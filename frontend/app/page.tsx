@@ -4,6 +4,7 @@ import { Routine, RecentWorkouts } from "./workouts";
 import { week } from "./sample";
 
 function WeeklyTotals({ progress }: { progress: typeof week }) {
+  // Keep seconds in the weekly data and convert to minutes only for display.
   const metrics = [
     { label: "Workouts", value: progress.workouts, icon: Dumbbell, unit: "" },
     { label: "Volume", value: progress.volume_kg, icon: Weight, unit: "kg" },
