@@ -8,6 +8,10 @@ workouts.db
 workouts.db-*
 reports/
 
+# Local assistant tools linked to the virtual environment
+/.agents/
+/.claude/
+
 # Personal exercises, coaching notes and planning documents
 /practice/
 /AGENTS.md

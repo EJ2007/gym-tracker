@@ -1,10 +1,27 @@
 # Gym Tracker
 
-A Python and Streamlit app for building workout plans, logging completed sets,
-and tracking weekly progress. This project is being developed step by step while
-learning Python web development, SQLite, and Git.
+Build workout plans, log completed sets, and track weekly volume and duration.
+Use the [local Streamlit app](#local-streamlit-setup) to record real workouts.
+The [Next.js preview](frontend/README.md) lets you explore a sample workout
+without touching your data.
 
-## Screenshots
+## Architecture
+
+| Component | How it works today |
+| --- | --- |
+| [Streamlit app](app.py) | Python pages call the data layer directly to save plans, preferences, and completed workouts in SQLite. |
+| [Next.js dashboard](frontend/README.md) | React and TypeScript render [fictional data](frontend/app/sample.ts). Checking sets changes the preview only. |
+| [FastAPI service](api/README.md) | `GET /api/health` returns HTTP 200 and `{"status":"ok"}` without opening SQLite. |
+
+The dashboard and API run independently. Connecting the dashboard to workout
+routes is planned. The local Streamlit app runs without either service.
+
+For example, [Home](home.py) asks [week_helpers.py](week_helpers.py) for the
+Toronto week in UTC, passes those boundaries to
+[`load_weekly_progress()`](database.py), and displays the totals. Keeping
+these calculations outside the page makes them reusable from Python API routes.
+
+## Streamlit Screenshots
 
 ### Weekly Progress
 
@@ -14,7 +31,7 @@ learning Python web development, SQLite, and Git.
 
 ![Saved plan selection with an exercise preview, weight unit selector, and Start workout button](docs/images/start-workout.png)
 
-## Features
+## Streamlit Features
 
 - **Home:** weekly workout count, training volume, total duration, and a
   Monday-to-Sunday calendar.
@@ -26,7 +43,7 @@ learning Python web development, SQLite, and Git.
   changing the original library plan.
 - **My Page:** choose kg or lb as the preferred input/display unit.
 
-## Local Setup
+## Local Streamlit Setup
 
 The project has been developed with Python 3.12. Streamlit is the dependency
 listed in `requirements.txt`; SQLite support is included with Python.
@@ -76,12 +93,25 @@ Install the app dependencies and both test frameworks together.
 python -m pip install -r requirements-dev.txt
 ```
 
-Run the **pytest** unit tests for weight conversions, input increments, and
-unit labels. The terminal shows which checks passed or failed.
+Run the full **pytest** suite. The API test runs in process, so no server
+needs to be running.
 
 ```bash
 python -m pytest -q
 ```
+
+| Tests | What they verify |
+| --- | --- |
+| [Units](tests/unit/test_units.py) | kg/lb conversions, round trips, weight increments, and labels |
+| [Exercise display](tests/unit/test_display_helpers.py) | Converted weights preserve exercise order and leave the original weights unchanged |
+| [Week boundaries](tests/unit/test_week_helpers.py) | Monday and Sunday dates, UTC conversion, and the 167-hour Toronto week when daylight saving starts |
+| [API health](tests/test_health.py) | The health endpoint returns the expected status and JSON without connecting to SQLite |
+| [Storage isolation](tests/test_demo_storage.py) | Two temporary SQLite databases keep plans and preferred units separate |
+
+To run one group, pass its file path, for example
+`python -m pytest -q tests/unit/test_week_helpers.py`. The
+[`demo_db` fixture](tests/conftest.py) blocks SQLite connections outside the
+temporary test directory for tests that use it.
 
 Run the **Robot Framework** tests. They use the Python functions in `units.py`
 as keywords to check that 10 kg converts to 22.0462 lb and back.
@@ -94,6 +124,9 @@ Open `reports/report.html` in a browser for the pass/fail summary. If a test
 fails, open `reports/log.html` to inspect each keyword and its arguments.
 `reports/output.xml` contains the same run's results for automated tools.
 Git ignores the `reports/` folder, and each run replaces these files.
+
+For the Next.js preview, see the [frontend checks](frontend/README.md#check-the-production-build)
+for TypeScript validation, a production build, and a manual workout walkthrough.
 
 ## Workout Workflow
 
@@ -130,7 +163,7 @@ Each stored set is one row, so volume is not multiplied by the number of sets
 again. Weights are stored in kg and converted for display when lb is selected.
 Weeks with no completed workouts show zero totals.
 
-## Project Files
+## Local App Files
 
 | File | Purpose |
 | --- | --- |
@@ -141,12 +174,13 @@ Weeks with no completed workouts show zero totals.
 | `mypage.py` | Persisted weight-unit preference |
 | `database.py` | SQLite initialization, saving, loading, and weekly queries |
 | `exercises.py` | Exercise suggestions |
-| `units.py` | kg/lb conversions and display helpers |
+| `units.py` | kg/lb conversions, weight labels, and input increments |
+| `display_helpers.py` | Exercise copies with weights converted for display |
+| `week_helpers.py` | Toronto calendar dates and UTC query boundaries |
 | `check_database.py` | Script for inspecting saved plans |
 | `requirements.txt` | App dependencies |
-| `requirements-dev.txt` | App dependencies plus pytest and Robot Framework |
-| `tests/unit/test_units.py` | Unit tests for weight conversions and display helpers |
-| `tests/robot/conversions.robot` | Keyword-driven tests for kg and lb conversions |
+| `requirements-api.txt` | FastAPI and Uvicorn |
+| `requirements-dev.txt` | App, API, and test dependencies |
 | `workouts.db` | Local database, created automatically and ignored by Git |
 
 ## Data Storage
@@ -171,7 +205,7 @@ location. Keep credentials and `.streamlit/secrets.toml` out of version control.
 
 ## Current Scope
 
-This is a local, single-user app. There are no accounts or per-user data
+The Streamlit app is local and single-user. There are no accounts or per-user data
 separation. The calendar displays the current week's dates; it is not yet a
 workout scheduling or daily-history interface. Detailed history browsing,
 progress charts, and recovery of unfinished workouts are potential next steps.
