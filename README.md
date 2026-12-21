@@ -10,11 +10,11 @@ without touching your data.
 | Component | How it works today |
 | --- | --- |
 | [Streamlit app](app.py) | Python pages call the data layer directly to save plans, preferences, and completed workouts in SQLite. |
-| [Next.js dashboard](frontend/README.md) | React and TypeScript render [fictional data](frontend/app/sample.ts). Checking sets changes the preview only. |
-| [FastAPI service](api/README.md) | `GET /api/health` returns HTTP 200 and `{"status":"ok"}` without opening SQLite. |
+| [Next.js dashboard](frontend/README.md) | Weekly totals come from FastAPI. Routines and history still use [sample data](frontend/app/sample.ts). Checking sets changes the preview only. |
+| [FastAPI service](api/README.md) | `GET /api/progress/weekly` reads the visitor's temporary database. `GET /api/health` checks availability without opening SQLite. |
 
-The dashboard and API run independently. Connecting the dashboard to workout
-routes is planned. The local Streamlit app runs without either service.
+Run FastAPI and Next.js in separate terminals for the local web demo.
+The local Streamlit app runs without either service.
 
 For example, [Home](home.py) asks [week_helpers.py](week_helpers.py) for the
 Toronto week in UTC, passes those boundaries to
@@ -93,7 +93,7 @@ Install the app dependencies and both test frameworks together.
 python -m pip install -r requirements-dev.txt
 ```
 
-Run the full **pytest** suite. The API test runs in process, so no server
+Run the full **pytest** suite. The API tests run in process, so no server
 needs to be running.
 
 ```bash
@@ -107,11 +107,12 @@ python -m pytest -q
 | [Week boundaries](tests/unit/test_week_helpers.py) | Monday and Sunday dates, UTC conversion, and the 167-hour Toronto week when daylight saving starts |
 | [API health](tests/test_health.py) | The health endpoint returns the expected status and JSON without connecting to SQLite |
 | [Storage isolation](tests/test_demo_storage.py) | Two temporary SQLite databases keep plans and preferred units separate |
+| [Demo sessions](tests/test_demo_sessions.py) | One sample plan per session, empty weekly totals, cookie handling, expiry and cleanup |
 
 To run one group, pass its file path, for example
 `python -m pytest -q tests/unit/test_week_helpers.py`. The
-[`demo_db` fixture](tests/conftest.py) blocks SQLite connections outside the
-temporary test directory for tests that use it.
+[`isolated_sqlite` fixture](tests/conftest.py) protects the session tests and
+the `demo_db` fixture by blocking SQLite connections outside the test directory.
 
 Run the **Robot Framework** tests. They use the Python functions in `units.py`
 as keywords to check that 10 kg converts to 22.0462 lb and back.

@@ -1,11 +1,3 @@
-// A fixed Toronto week. Keep this snapshot separate from the local Streamlit data.
-export const week = {
-  dates: "Dec 14–20, 2026",
-  workouts: 0,
-  volume_kg: 0,
-  duration_seconds: 0,
-};
-
 export const pushDay = {
   name: "Push Day",
   sets: [
