@@ -1,11 +1,14 @@
 from collections.abc import Iterator
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, contextmanager
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 
 from api.demo import SESSION_SECONDS, DemoFullError, DemoSession, DemoSessionStore
+from api.plans import NewPlan, SavedPlan, load_plans, save_plan
 
 
 COOKIE_NAME = "gym_demo"
@@ -24,8 +27,18 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Gym Tracker", lifespan=lifespan)
 
 
-def get_demo_session(request: Request, response: Response) -> Iterator[DemoSession]:
-    """Only routes that request this dependency create a demo database."""
+@app.exception_handler(RequestValidationError)
+async def invalid_request(request: Request, error: RequestValidationError):
+    # Return field errors without echoing values like infinity that JSON cannot encode.
+    details = []
+    for field in error.errors():
+        details.append({"loc": field["loc"], "msg": field["msg"], "type": field["type"]})
+    return JSONResponse(status_code=422, content={"detail": details})
+
+
+@contextmanager
+def open_demo_session(request: Request, response: Response) -> Iterator[DemoSession]:
+    """Keep the visitor's temporary file available until the request finishes."""
     sessions = request.state.demo_sessions
     cookie = request.cookies.get(COOKIE_NAME, "")
     try:
@@ -44,6 +57,11 @@ def get_demo_session(request: Request, response: Response) -> Iterator[DemoSessi
             yield session
     except DemoFullError as error:
         raise HTTPException(status_code=503, detail="Demo is full. Try again later.") from error
+
+
+def get_demo_session(request: Request, response: Response) -> Iterator[DemoSession]:
+    with open_demo_session(request, response) as session:
+        yield session
 
 
 @app.get("/api/health")
@@ -77,3 +95,15 @@ def weekly_progress(
     session: DemoSession = Depends(get_demo_session),
 ) -> dict[str, int | float]:
     return session.weekly_progress(reference)
+
+
+@app.get("/api/plans")
+def list_plans(session: DemoSession = Depends(get_demo_session)) -> list[SavedPlan]:
+    return load_plans(db_path=session.db_path)
+
+
+@app.post("/api/plans", status_code=201)
+def create_plan(plan: NewPlan, request: Request, response: Response) -> SavedPlan:
+    # Open storage after body validation so rejected requests cannot use up demo slots.
+    with open_demo_session(request, response) as session:
+        return save_plan(plan, db_path=session.db_path)

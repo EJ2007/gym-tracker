@@ -10,8 +10,8 @@ without touching your data.
 | Component | How it works today |
 | --- | --- |
 | [Streamlit app](app.py) | Python pages call the data layer directly to save plans, preferences, and completed workouts in SQLite. |
-| [Next.js dashboard](frontend/README.md) | Weekly totals come from FastAPI. Routines and history still use [sample data](frontend/app/sample.ts). Checking sets changes the preview only. |
-| [FastAPI service](api/README.md) | `GET /api/progress/weekly` reads the visitor's temporary database. `GET /api/health` checks availability without opening SQLite. |
+| [Next.js dashboard](frontend/README.md) | View weekly totals and create routines with ordered exercise targets. History and the Push Day workout preview still use [sample data](frontend/app/sample.ts). |
+| [FastAPI service](api/README.md) | `GET /api/progress/weekly` and `GET` or `POST /api/plans` use the visitor's temporary database. `GET /api/health` checks availability without opening SQLite. |
 
 Run FastAPI and Next.js in separate terminals for the local web demo.
 The local Streamlit app runs without either service.

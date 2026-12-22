@@ -2,7 +2,8 @@
 
 The [weekly summary](app/weekly-summary.tsx) requests the current Toronto
 week from FastAPI. A new demo session shows zero workouts, kg and minutes.
-Routines and history still use [sample data](app/sample.ts). Checking a set
+The Routines page lists saved plans for that session. History and the Push Day
+workout preview still use [sample data](app/sample.ts). Checking a set
 doesn't save a workout or change the totals yet.
 
 ## Run locally
@@ -19,9 +20,20 @@ npm run dev
 Open [the development server](http://127.0.0.1:3000). Stop it with Ctrl+C.
 Run `npm ci` on a fresh checkout or when the lockfile changes.
 
-Next.js forwards `/api/progress/weekly` to `127.0.0.1:8000` so the browser
+Next.js forwards `/api/progress/weekly` and `/api/plans` to `127.0.0.1:8000` so the browser
 can send the demo cookie with each request. If the API is offline, the
 dashboard shows **Try again**. Start the API and retry to load the totals.
+
+## Create a routine
+
+Open [Routines](http://127.0.0.1:3000/routines) and select **New routine**.
+Enter a fictional routine name. Choose a suggestion or type your own exercise.
+Set the targets in sets, reps and kg. Use **Add exercise** for another row.
+**Save routine** returns to the list and highlights the saved card.
+Refresh to check the order. Try a blank name and confirm no new card appears.
+
+The demo session lasts one hour from creation and ends on API restart.
+Only the featured Push Day workout has a start preview so far.
 
 ## Check the production build
 
@@ -37,6 +49,13 @@ Open [the local build](http://127.0.0.1:3036) at phone width. Look for
 one **Start workout** link on the dashboard. Use Tab and Enter to open
 Push Day. Check a bench press set, then use **Reset sets**. All three
 boxes should be empty again.
+
+With both servers running, use Python with Playwright and Chromium installed
+from the project root to check the routine builder in fresh browser contexts.
+
+```sh
+python tests/check_routines.py
+```
 
 ## Check the weekly cards with simulated responses
 

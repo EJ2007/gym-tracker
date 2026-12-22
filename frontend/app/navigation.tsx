@@ -22,7 +22,7 @@ export default function Navigation() {
         </Link>
         <nav aria-label="Main" className="order-last flex w-full justify-between gap-2 md:order-none md:w-auto md:gap-8">
           {destinations.map(({ href, label, icon: Icon }) => (
-            <Link key={href} href={href} aria-current={path === href ? "page" : undefined}
+            <Link key={href} href={href} aria-current={path === href || path.startsWith(href + "/") ? "page" : undefined}
               className="flex items-center gap-1.5 border-b-[3px] border-transparent py-3 text-xs font-bold text-muted hover:text-accent aria-[current]:border-accent aria-[current]:text-accent sm:text-sm md:py-6">
               <Icon size={17} />{label}
             </Link>

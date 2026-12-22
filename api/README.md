@@ -25,6 +25,31 @@ in the week when it started. A new visitor gets HTTP 200 and an empty week.
 An [invalid date](http://127.0.0.1:8000/api/progress/weekly?date=2026-02-29)
 returns HTTP 422 with a message naming the date field before creating a session.
 
+## Routines
+
+[GET /api/plans](http://127.0.0.1:8000/api/plans) returns the current visitor's
+routines in creation order. Each routine includes its ID, name and exercises
+in the order entered. A new session starts with Push Day.
+
+To create a routine, try `POST /api/plans` in the [local API docs](http://127.0.0.1:8000/docs).
+Use fictional data.
+
+```json
+{
+  "name": "Pull Day",
+  "exercises": [
+    {"exercise": "Row", "sets": 3, "reps": 10, "weight": 25},
+    {"exercise": "Cable curl", "sets": 2, "reps": 8, "weight": 12.5}
+  ]
+}
+```
+
+HTTP 201 returns the saved routine with its new `id`. Names must contain
+non-whitespace text. Include at least one exercise with positive whole sets
+and reps. Weight is in kg and can be zero. HTTP 422 identifies invalid fields.
+The API validates the full request before saving all rows in one transaction.
+Creating a routine leaves completed workout totals unchanged.
+
 ## Local demo sessions
 
 [The session store](demo.py) gives each new visitor a temporary SQLite
@@ -34,7 +59,7 @@ Opening the same session again keeps the plan and any changes.
 
 The [FastAPI dependency](main.py) looks up an opaque `gym_demo` cookie
 in server memory. A missing or unknown cookie starts a fresh session.
-The weekly route uses this dependency. The health check skips it.
+Weekly progress and both routine routes share the same session. The health check skips it.
 Each session's `weekly_progress(date)` uses the Toronto week helpers
 and passes the session's file explicitly to the existing SQLite query.
 
@@ -57,7 +82,7 @@ python -m pytest -q
 To check return visits, isolation, expiry and cleanup without a server, run
 
 ```sh
-python -m pytest -q tests/test_demo_sessions.py tests/test_weekly_api.py
+python -m pytest -q tests/test_demo_sessions.py tests/test_weekly_api.py tests/test_plans_api.py
 ```
 
 The `isolated_sqlite` fixture blocks connections outside the test directory.
