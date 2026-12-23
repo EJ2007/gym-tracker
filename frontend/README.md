@@ -2,9 +2,8 @@
 
 The [weekly summary](app/weekly-summary.tsx) requests the current Toronto
 week from FastAPI. A new demo session shows zero workouts, kg and minutes.
-The Routines page lists saved plans for that session. History and the Push Day
-workout preview still use [sample data](app/sample.ts). Checking a set
-doesn't save a workout or change the totals yet.
+The Routines page lists saved plans for that session. You can start an
+independent workout from any of them. History still uses [sample data](app/sample.ts).
 
 ## Run locally
 
@@ -33,7 +32,19 @@ Set the targets in sets, reps and kg. Use **Add exercise** for another row.
 Refresh to check the order. Try a blank name and confirm no new card appears.
 
 The demo session lasts one hour from creation and ends on API restart.
-Only the featured Push Day workout has a start preview so far.
+
+## Try a workout
+
+Select **Start workout** on the routine you want. Each set has its own
+reps, weight in kg and checkbox. The browser keeps changes in the open
+workout only. Refresh or choose **Reset sets** to restore the routine's
+targets and clear the checks. **Cancel workout** discards the edits and
+returns to Routines. Nothing is added to history or weekly totals yet.
+
+To check independence, open the same routine in two tabs and change a
+weight in one. The other tab and the saved routine should keep the original
+weight. Two routines can share a name, so use their exercise lists to
+identify them.
 
 ## Check the production build
 
@@ -51,10 +62,11 @@ Push Day. Check a bench press set, then use **Reset sets**. All three
 boxes should be empty again.
 
 With both servers running, use Python with Playwright and Chromium installed
-from the project root to check the routine builder in fresh browser contexts.
+from the project root to check the builder and workout editor in fresh browser contexts.
 
 ```sh
 python tests/check_routines.py
+python tests/check_workout.py
 ```
 
 ## Check the weekly cards with simulated responses

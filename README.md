@@ -2,15 +2,15 @@
 
 Build workout plans, log completed sets, and track weekly volume and duration.
 Use the [local Streamlit app](#local-streamlit-setup) to record real workouts.
-The [Next.js preview](frontend/README.md) lets you explore a sample workout
-without touching your data.
+The [Next.js preview](frontend/README.md) lets you try a workout from a
+demo routine without touching your personal data.
 
 ## Architecture
 
 | Component | How it works today |
 | --- | --- |
 | [Streamlit app](app.py) | Python pages call the data layer directly to save plans, preferences, and completed workouts in SQLite. |
-| [Next.js dashboard](frontend/README.md) | View weekly totals and create routines with ordered exercise targets. History and the Push Day workout preview still use [sample data](frontend/app/sample.ts). |
+| [Next.js dashboard](frontend/README.md) | View weekly totals, create routines and edit a temporary workout. History still uses [sample data](frontend/app/sample.ts). |
 | [FastAPI service](api/README.md) | `GET /api/progress/weekly` and `GET` or `POST /api/plans` use the visitor's temporary database. `GET /api/health` checks availability without opening SQLite. |
 
 Run FastAPI and Next.js in separate terminals for the local web demo.

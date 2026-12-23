@@ -1,16 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { Plus } from "lucide-react";
+import { useEffect } from "react";
+import { ArrowRight, Plus } from "lucide-react";
 import { Routine } from "../workouts";
-import { isPlan, type Plan } from "./plans";
+import type { Plan } from "./plans";
+import { usePlans } from "./use-plans";
 
-function Targets({ plan }: { plan: Plan }) {
+function Targets({ plan, featured = false }: { plan: Plan; featured?: boolean }) {
   return (
-    <article id={`routine-${plan.id}`} tabIndex={-1}
+    <article id={`routine-${plan.id}`} aria-labelledby={`name-${plan.id}`} tabIndex={-1}
       className="panel min-w-0 scroll-mt-6 p-5 target:border-accent sm:p-7">
-      <h2 className="wrap-anywhere">{plan.name}</h2>
+      <h2 id={`name-${plan.id}`} className="wrap-anywhere">{plan.name}</h2>
       <ol className="mt-3 divide-y divide-line">
         {plan.exercises.map((item, index) => (
           <li key={index} className="flex items-center gap-3 py-3 text-sm font-bold last:pb-0">
@@ -27,39 +28,17 @@ function Targets({ plan }: { plan: Plan }) {
           </li>
         ))}
       </ol>
+      {!featured && (
+        <Link href={`/workout?plan=${plan.id}`} className="action mt-5 w-full bg-ice text-sm hover:bg-blue-100">
+          Start workout <ArrowRight size={18} />
+        </Link>
+      )}
     </article>
   );
 }
 
 export default function Routines() {
-  const [plans, setPlans] = useState<Plan[]>([]);
-  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
-  const [refresh, setRefresh] = useState(0);
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    async function loadPlans() {
-      try {
-        const response = await fetch("/api/plans", { cache: "no-store", signal: controller.signal });
-        if (!response.ok) throw new Error("Could not load routines");
-        const data: unknown = await response.json();
-        if (!Array.isArray(data) || !data.every(isPlan)) throw new Error("Invalid routine list");
-        setPlans(data);
-        setStatus("ready");
-      } catch {
-        if (!controller.signal.aborted) setStatus("error");
-      }
-    }
-
-    loadPlans();
-    return () => controller.abort();
-  }, [refresh]);
-
-  function reload() {
-    setStatus("loading");
-    setRefresh(refresh + 1);
-  }
+  const { plans, status, reload } = usePlans();
 
   // Wait for the GET response before moving to the newly saved card.
   useEffect(() => {
@@ -92,7 +71,7 @@ export default function Routines() {
           {featured && (
             <>
               <Routine />
-              <Targets plan={featured} />
+              <Targets plan={featured} featured />
             </>
           )}
           {created.map(plan => <Targets key={plan.id} plan={plan} />)}
